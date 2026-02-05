@@ -1,0 +1,19 @@
+You're Invited to APISpider!
+============================
+
+Hi there,
+
+{{if .InviterName}}{{.InviterName}} has{{else}}You have been{{end}} invited you to join a workspace on APISpider.
+
+{{if .WorkspaceName}}Workspace: {{.WorkspaceName}}{{end}}
+{{if .Role}}Role: {{.Role}}{{end}}
+
+Click the link below to accept the invitation:
+
+{{.InviteLink}}
+
+If you don't want to join this workspace, you can safely ignore this email.
+
+---
+© {{.Year}} APISpider. All rights reserved.
+This email was sent to {{.Email}}

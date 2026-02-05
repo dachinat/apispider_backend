@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workspace Invitation - APISpider</title>
+</head>
+<body style="margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #F5F5FC;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #F5F5FC; padding: 40px 20px;">
+        <tr>
+            <td align="center">
+                <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="background-color: #FAFAFF; border-radius: 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.08); overflow: hidden;">
+                    <!-- Header -->
+                    <tr>
+                        <td style="background-color: #5B7FD1; padding: 30px 40px; text-align: center;">
+                            <img src="{{.LogoURL}}" alt="APISpider" width="48" height="48" style="display: block; margin: 0 auto 12px auto;">
+                            <h1 style="margin: 0; color: #ffffff; font-size: 24px; font-weight: 600;">APISpider</h1>
+                        </td>
+                    </tr>
+                    
+                    <!-- Content -->
+                    <tr>
+                        <td style="padding: 40px;">
+                            <h2 style="margin: 0 0 20px 0; color: #2A2A3A; font-size: 24px; font-weight: 600;">You're Invited!</h2>
+                            
+                            <p style="margin: 0 0 20px 0; color: #4a4a68; font-size: 16px; line-height: 1.6;">
+                                Hi there,
+                            </p>
+                            
+                            <p style="margin: 0 0 20px 0; color: #4a4a68; font-size: 16px; line-height: 1.6;">
+                                {{if .InviterName}}<strong>{{.InviterName}}</strong> has{{else}}You have been{{end}} invited you to join a workspace on APISpider.
+                            </p>
+                            
+                            {{if .WorkspaceName}}
+                            <!-- Workspace Info Box -->
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin: 20px 0;">
+                                <tr>
+                                    <td style="background-color: #EEF2FB; padding: 20px; border-radius: 8px; text-align: center;">
+                                        <p style="margin: 0 0 5px 0; color: #8888a0; font-size: 12px; text-transform: uppercase; letter-spacing: 1px;">Workspace</p>
+                                        <p style="margin: 0; color: #2A2A3A; font-size: 20px; font-weight: 600;">{{.WorkspaceName}}</p>
+                                        {{if .Role}}
+                                        <p style="margin: 10px 0 0 0; color: #5B7FD1; font-size: 14px;">Role: <strong>{{.Role}}</strong></p>
+                                        {{end}}
+                                    </td>
+                                </tr>
+                            </table>
+                            {{end}}
+                            
+                            <!-- CTA Button -->
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin: 30px 0;">
+                                <tr>
+                                    <td align="center">
+                                        <a href="{{.InviteLink}}" style="display: inline-block; background-color: #5B7FD1; color: #ffffff; text-decoration: none; padding: 16px 40px; border-radius: 8px; font-size: 16px; font-weight: 600;">
+                                            Accept Invitation
+                                        </a>
+                                    </td>
+                                </tr>
+                            </table>
+                            
+                            <p style="margin: 0 0 20px 0; color: #4a4a68; font-size: 14px; line-height: 1.6;">
+                                Or copy and paste this link into your browser:
+                            </p>
+                            
+                            <p style="margin: 0 0 20px 0; color: #5B7FD1; font-size: 14px; line-height: 1.6; word-break: break-all; background-color: #EBEBF5; padding: 12px; border-radius: 6px;">
+                                {{.InviteLink}}
+                            </p>
+                            
+                            <p style="margin: 30px 0 0 0; color: #8888a0; font-size: 14px; line-height: 1.6;">
+                                If you don't want to join this workspace, you can safely ignore this email.
+                            </p>
+                        </td>
+                    </tr>
+                    
+                    <!-- Footer -->
+                    <tr>
+                        <td style="background-color: #EBEBF5; padding: 30px 40px; text-align: center; border-top: 1px solid #E0E0F0;">
+                            <p style="margin: 0 0 10px 0; color: #8888a0; font-size: 14px;">
+                                © {{.Year}} APISpider. All rights reserved.
+                            </p>
+                            <p style="margin: 0; color: #8888a0; font-size: 12px;">
+                                This email was sent to <span style="color: #5B7FD1;">{{.Email}}</span>
+                            </p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

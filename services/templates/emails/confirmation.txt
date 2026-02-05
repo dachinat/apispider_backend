@@ -1,0 +1,14 @@
+Welcome to APISpider!
+=====================
+
+Hi there,
+
+Thanks for signing up for APISpider! To get started, please confirm your email address by clicking the link below:
+
+{{.ConfirmationLink}}
+
+If you didn't create an account with APISpider, you can safely ignore this email.
+
+---
+© {{.Year}} APISpider. All rights reserved.
+This email was sent to {{.Email}}

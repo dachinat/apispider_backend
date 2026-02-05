@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="{{ .InitialTheme }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        (function () {
+            if ("{{ .Doc.Theme }}" === "system") {
+                const isDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+                document.documentElement.setAttribute("data-theme", isDark ? "apispider-dark" : "apispider-light");
+            }
+        })();
+    </script>
+    <title>{{ .Doc.Name }} - API Reference</title>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+        :root {
+            font-family: 'Inter', sans-serif;
+            --sidebar-w: 280px;
+        }
+
+        /* Adaptive Logo Toggling */
+        [data-theme="apispider-light"] .logo-dark {
+            display: none !important;
+        }
+
+        [data-theme="apispider-dark"] .logo-light {
+            display: none !important;
+        }
+
+
+        [data-theme="apispider-dark"] {
+            --color-base-100: oklch(18% 0.02 260);
+            --color-base-200: oklch(14% 0.02 260);
+            --color-base-300: oklch(22% 0.02 260);
+            --color-base-content: oklch(92% 0.01 260);
+            --color-primary: oklch(72% 0.14 260);
+            --color-primary-content: oklch(18% 0.02 260);
+            --color-secondary: oklch(68% 0.12 280);
+            --color-secondary-content: oklch(18% 0.02 280);
+            --color-accent: oklch(75% 0.16 340);
+            --color-accent-content: oklch(18% 0.02 340);
+            --color-neutral: oklch(30% 0.02 260);
+            --color-neutral-content: oklch(92% 0.01 260);
+            --color-info: oklch(65% 0.12 230);
+            --color-info-content: oklch(18% 0.02 230);
+            --color-success: oklch(72% 0.14 150);
+            --color-success-content: oklch(18% 0.02 150);
+            --color-warning: oklch(76% 0.14 80);
+            --color-warning-content: oklch(18% 0.02 80);
+            --color-error: oklch(62% 0.18 25);
+            --color-error-content: oklch(14% 0.02 25);
+            --radius-selector: 0.5rem;
+            --radius-field: 0.5rem;
+            --radius-box: 0.75rem;
+            --size-selector: 0.25rem;
+            --size-field: 0.25rem;
+            --border: 1.5px;
+            --depth: 1;
+            --noise: 0;
+        }
+
+        [data-theme="apispider-light"] {
+            --color-base-100: oklch(99% 0.005 250);
+            --color-base-200: oklch(97% 0.01 250);
+            --color-base-300: oklch(94% 0.015 250);
+            --color-base-content: oklch(25% 0.02 250);
+            --color-primary: oklch(58% 0.16 260);
+            --color-primary-content: oklch(98% 0.01 260);
+            --color-secondary: oklch(65% 0.12 280);
+            --color-secondary-content: oklch(98% 0.01 280);
+            --color-accent: oklch(72% 0.14 340);
+            --color-accent-content: oklch(98% 0.01 340);
+            --color-neutral: oklch(35% 0.02 250);
+            --color-neutral-content: oklch(98% 0.01 250);
+            --color-info: oklch(70% 0.12 230);
+            --color-info-content: oklch(25% 0.02 230);
+            --color-success: oklch(74% 0.14 150);
+            --color-success-content: oklch(25% 0.02 150);
+            --color-warning: oklch(78% 0.14 80);
+            --color-warning-content: oklch(25% 0.02 80);
+            --color-error: oklch(65% 0.18 25);
+            --color-error-content: oklch(98% 0.01 25);
+            --radius-selector: 0.5rem;
+            --radius-field: 0.5rem;
+            --radius-box: 0.75rem;
+            --size-selector: 0.25rem;
+            --size-field: 0.25rem;
+            --border: 1.5px;
+            --depth: 1;
+            --noise: 0;
+        }
+
+        .code-block {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .main-pane {
+            margin-left: var(--sidebar-w);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            padding-right: 20px;
+        }
+
+        .doc-pane {
+            flex: 1;
+            overflow-y: auto;
+            padding: 4rem 3rem;
+            background: var(--color-base-100);
+            min-width: 0;
+        }
+
+        .doc-pane>* {
+            max-width: 900px;
+        }
+
+        .code-pane {
+            width: 635px;
+            flex-shrink: 0;
+            background: #0b1120;
+            color: #f1f5f9;
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .method-badge {
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
+        }
+
+        .method-GET {
+            background: rgba(34, 197, 94, 0.1);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+
+        .method-POST {
+            background: rgba(59, 130, 246, 0.1);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .method-DELETE {
+            background: rgba(239, 68, 68, 0.1);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .method-PUT {
+            background: rgba(245, 158, 11, 0.1);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .method-PATCH {
+            background: rgba(139, 92, 246, 0.1);
+            color: #a78bfa;
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        .method-OPTIONS {
+            background: rgba(6, 182, 212, 0.1);
+            color: #22d3d8;
+            border: 1px solid rgba(6, 182, 212, 0.2);
+        }
+
+        .method-HEAD {
+            background: rgba(107, 114, 128, 0.1);
+            color: #9ca3af;
+            border: 1px solid rgba(107, 114, 128, 0.2);
+        }
+
+        .markdown-content h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 2rem;
+            letter-spacing: -0.03em;
+            color: currentColor;
+        }
+
+        .markdown-content h2 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-top: 3rem;
+            margin-bottom: 1.25rem;
+            color: currentColor;
+        }
+
+        .markdown-content p {
+            color: currentColor;
+            opacity: 0.8;
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+            font-size: 1.05rem;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(128, 128, 128, 0.3);
+            border-radius: 10px;
+        }
+
+        .nav-item {
+            color: currentColor;
+            opacity: 0.7;
+        }
+
+        .nav-item.active {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--color-primary);
+            opacity: 1;
+        }
+
+        .nav-item:hover {
+            opacity: 1;
+            background: rgba(128, 128, 128, 0.05);
+        }
+
+        /* Mobile menu button - hidden on desktop */
+        .mobile-menu-btn {
+            display: none;
+        }
+
+        /* Mobile overlay */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 40;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+        }
+
+        /* Tablet: hide code pane, stack layout */
+        @media (max-width: 1280px) {
+            .code-pane {
+                width: 450px;
+            }
+        }
+
+        /* Mobile/Tablet: responsive layout */
+        @media (max-width: 1024px) {
+            :root {
+                --sidebar-w: 300px;
+            }
+
+            .main-pane {
+                margin-left: 0;
+                flex-direction: column;
+                overflow: visible;
+                height: auto;
+                padding-right: 0;
+            }
+
+            .sidebar {
+                position: fixed;
+                left: -100%;
+                top: 0;
+                height: 100vh;
+                width: var(--sidebar-w);
+                transition: left 0.3s ease-in-out;
+                z-index: 50;
+            }
+
+            .sidebar.open {
+                left: 0;
+            }
+
+            .mobile-menu-btn {
+                display: flex;
+            }
+
+            .doc-pane {
+                padding: 1.5rem;
+                padding-top: 5rem;
+                height: auto;
+                overflow: visible;
+                flex: none;
+            }
+
+            .doc-pane>* {
+                max-width: 100%;
+            }
+
+            .code-pane {
+                width: 100%;
+                border-left: none;
+                border-top: 1px solid rgba(255, 255, 255, 0.1);
+                height: auto;
+                flex: none;
+                min-height: 300px;
+            }
+
+            .markdown-content h1 {
+                font-size: 1.75rem;
+            }
+
+            .markdown-content h2 {
+                font-size: 1.25rem;
+            }
+        }
+
+        /* Small mobile */
+        @media (max-width: 640px) {
+            :root {
+                --sidebar-w: 100%;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .doc-pane {
+                padding: 1rem;
+                padding-top: 4.5rem;
+            }
+
+            .code-pane {
+                padding: 1rem;
+            }
+
+            .method-badge {
+                font-size: 8px;
+                padding: 2px 6px;
+            }
+        }
+
+        select {
+            color: white !important;
+            background-color: #1a1a1a !important;
+            min-width: 140px;
+            padding: 0 1.5rem 0 0.75rem !important;
+        }
+
+        select option {
+            background-color: #1a1a1a;
+            color: white;
+        }
+
+        /* Enhanced Visibility Overrides */
+        [data-theme="apispider-dark"] .markdown-content p,
+        [data-theme="apispider-dark"] .markdown-content h1,
+        [data-theme="apispider-dark"] .markdown-content h2,
+        [data-theme="apispider-dark"] .text-base-content,
+        [data-theme="apispider-dark"] .doc-pane,
+        [data-theme="apispider-dark"] .sidebar {
+            color: var(--color-base-content) !important;
+        }
+
+        [data-theme="apispider-dark"] .nav-item {
+            color: var(--color-base-content) !important;
+            opacity: 0.6;
+        }
+
+        [data-theme="apispider-dark"] .nav-item.active {
+            opacity: 1;
+            color: var(--color-primary) !important;
+        }
+    </style>
+</head>
+
+<body class="bg-base-100 text-base-content antialiased">
+    <!-- Mobile Header -->
+    <header
+        class="mobile-menu-btn fixed top-0 left-0 right-0 h-14 bg-base-200 border-b border-base-300 items-center px-4 z-30">
+        <button onclick="toggleSidebar()" class="btn btn-ghost btn-sm btn-square">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+        </button>
+        <span class="font-bold text-sm ml-2 truncate">{{ .Doc.Name }}</span>
+    </header>
+
+    <!-- Sidebar Overlay (for mobile) -->
+    <div id="sidebar-overlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+    <div id="app" class="flex">
+        <!-- Sidebar -->
+        <aside id="sidebar"
+            class="sidebar fixed h-screen w-[var(--sidebar-w)] bg-base-200 border-r border-base-300 flex flex-col z-50">
+            <div class="p-8 border-b border-base-300/50">
+                <div class="flex items-center gap-3 mb-4">
+                    {{ .LogoHTML }}
+                    <div class="overflow-hidden">
+                        <h1 class="font-extrabold text-xl tracking-tight text-base-content">{{ .Doc.Name }}</h1>
+                    </div>
+                </div>
+                <div class="relative group">
+                    <p class="text-[10px] uppercase tracking-widest font-black opacity-40">{{ .Doc.Summary }}</p>
+                </div>
+                <div class="relative group mt-3">
+                    <input type="text" placeholder="Search documentation..." oninput="handleSearch(this.value)"
+                        class="input input-bordered w-full pl-10 h-10 text-sm bg-base-100 focus:ring-2 ring-primary/20">
+                    <svg class="w-5 h-5 absolute left-3 top-2.5 opacity-30 group-focus-within:opacity-100 transition-opacity"
+                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-width="2.5"
+                            stroke-linecap="round" />
+                    </svg>
+                </div>
+            </div>
+            <nav id="sidebar-nav" class="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-8 mt-4">
+                <div class="flex justify-center py-20"><span
+                        class="loading loading-bars loading-lg text-primary/40"></span></div>
+            </nav>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-pane w-full">
+            <div id="center-panel" class="doc-pane custom-scrollbar scroll-smooth">
+                <div id="main-content" class="animate-in fade-in slide-in-from-bottom-2 duration-700"></div>
+                <footer class="mt-32 pt-12 border-t border-base-300/50 opacity-40">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium tracking-wide text-base-content">{{ .Doc.FooterText }}</span>
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-base-content">Powered by
+                            ApiSpider</span>
+                    </div>
+                </footer>
+            </div>
+
+            <aside class="code-pane shrink-0">
+                <div class="p-6 border-b border-white/5 bg-black/20">
+                    <div class="flex items-center justify-between mb-6">
+                        <span class="text-[10px] font-black tracking-[0.2em] uppercase opacity-60">Code Samples</span>
+                        <div class="flex gap-2">
+                            <select id="lang-select" onchange="handleLangChange(this.value)"
+                                class="select select-sm select-bordered"></select>
+                            <select id="variant-select" onchange="handleVariantChange(this.value)"
+                                class="select select-sm select-bordered"></select>
+                        </div>
+                    </div>
+                    <div class="relative group">
+                        <div
+                            class="absolute -inset-1 bg-gradient-to-r from-primary/30 to-secondary/30 rounded-2xl blur opacity-20 group-hover:opacity-40 transition duration-1000">
+                        </div>
+                        <pre
+                            class="relative rounded-xl bg-[#0d0d0d] p-5 overflow-x-auto border border-white/5 min-h-[150px] custom-scrollbar shadow-2xl"><code id="code-example" class="code-block hljs"></code></pre>
+                        <button onclick="copyCode()"
+                            class="btn btn-ghost btn-xs absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-all hover:bg-white/10">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"
+                                    stroke-width="2" stroke-linecap="round" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="flex-1 p-8 overflow-y-auto custom-scrollbar bg-black/10">
+                    <!-- Space for future simulation results -->
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <script>
+        const DATA_URL = '{{ .DataURL }}';
+        let docData, selectedReqId, searchQuery = '';
+        let config = {
+            lang: localStorage.getItem('api-docs-lang') || 'javascript',
+            variant: localStorage.getItem('api-docs-variant') || 'fetch'
+        };
+
+        const LANGUAGES = {
+            curl: { name: 'cURL', variants: [{ id: 'curl', name: 'Standard' }] },
+            javascript: { name: 'JavaScript', variants: [{ id: 'fetch', name: 'Fetch SDK' }, { id: 'axios', name: 'Axios' }, { id: 'jquery', name: 'jQuery' }, { id: 'xhr', name: 'Raw XHR' }] },
+            python: { name: 'Python', variants: [{ id: 'requests', name: 'Requests' }, { id: 'http.client', name: 'Standard Lib' }] },
+            go: { name: 'Go', variants: [{ id: 'net/http', name: 'Standard Lib' }, { id: 'resty', name: 'Resty' }] },
+            java: { name: 'Java', variants: [{ id: 'okhttp', name: 'OkHttp' }, { id: 'httpclient', name: 'Apache HttpClient' }] },
+            csharp: { name: 'C#', variants: [{ id: 'restsharp', name: 'RestSharp' }, { id: 'httpclient', name: 'HttpClient' }] },
+            rust: { name: 'Rust', variants: [{ id: 'reqwest', name: 'Reqwest' }] },
+            php: { name: 'PHP', variants: [{ id: 'curl', name: 'cURL' }, { id: 'guzzle', name: 'Guzzle Http' }] },
+            ruby: { name: 'Ruby', variants: [{ id: 'net/http', name: 'Net::HTTP' }, { id: 'faraday', name: 'Faraday' }] },
+            swift: { name: 'Swift', variants: [{ id: 'urlsession', name: 'URLSession' }, { id: 'alamofire', name: 'Alamofire' }] }
+        };
+
+        async function init() {
+            try {
+                const res = await fetch(DATA_URL);
+                docData = await res.json();
+                renderSidebar(); renderSelectors();
+
+                // Auto-select first request
+                const firstCol = docData.collections.find(c => c.requests && c.requests.length);
+                if (firstCol) selectReq(firstCol.requests[0].id);
+            } catch (e) {
+                console.error('Doc Init Error:', e);
+                document.getElementById('main-content').innerHTML = '<div class="alert alert-error">Failed to load documentation data.</div>';
+            }
+        }
+
+        function renderSelectors() {
+            const ls = document.getElementById('lang-select');
+            ls.innerHTML = Object.entries(LANGUAGES).map(([id, l]) => '<option value="' + id + '" ' + (id === config.lang ? 'selected' : '') + '>' + l.name + '</option>').join('');
+            updateVariantSelector();
+        }
+
+        function updateVariantSelector() {
+            const vs = document.getElementById('variant-select');
+            const vars = (LANGUAGES[config.lang] || LANGUAGES.curl).variants;
+            if (!vars.find(v => v.id === config.variant)) config.variant = vars[0].id;
+            vs.innerHTML = vars.map(v => '<option value="' + v.id + '" ' + (v.id === config.variant ? 'selected' : '') + '>' + v.name + '</option>').join('');
+        }
+
+        function renderSidebar() {
+            const nav = document.getElementById('sidebar-nav');
+            if (!docData?.collections) return;
+            let h = '';
+            docData.collections.forEach(c => {
+                const reqs = (c.requests || []).filter(r => r.name.toLowerCase().includes(searchQuery) || r.url.toLowerCase().includes(searchQuery));
+                // per user request: keep showing empty collections
+                if (reqs.length > 0 || !searchQuery) {
+                    h += '<div><h3 class="px-4 text-[10px] font-black uppercase tracking-[0.2em] mb-4 opacity-50 text-base-content">' + escape(c.name) + '</h3><div class="space-y-1">';
+                    reqs.forEach(r => {
+                        const active = selectedReqId === r.id ? 'nav-item active' : 'nav-item';
+                        h += '<button onclick="selectReq(' + r.id + ')" class="w-full flex items-center gap-4 px-4 py-2.5 text-[13px] font-medium transition-all text-left rounded-lg ' + active + ' text-base-content"><span class="method-badge method-' + r.method + ' w-12 text-center">' + r.method + '</span><span class="truncate">' + escape(r.name) + '</span></button>';
+                    });
+                    h += '</div></div>';
+                }
+            });
+            nav.innerHTML = h || '<div class="text-center py-20 opacity-40 italic text-base-content">No matches found</div>';
+        }
+
+        function handleSearch(v) { searchQuery = v.toLowerCase(); renderSidebar(); }
+        function handleLangChange(v) { config.lang = v; localStorage.setItem('api-docs-lang', v); updateVariantSelector(); refreshCode(); }
+        function handleVariantChange(v) { config.variant = v; localStorage.setItem('api-docs-variant', v); refreshCode(); }
+
+        function selectReq(id) {
+            selectedReqId = id; const r = findReq(id);
+            if (r) { renderSidebar(); renderDetails(r); refreshCode(); }
+        }
+
+        function refreshCode() { if (selectedReqId) updateCode(findReq(selectedReqId)); }
+        const findReq = (id) => {
+            if (!docData?.collections) return null;
+            for (let c of docData.collections) { let r = (c.requests || []).find(x => x.id === id); if (r) return r; }
+        };
+
+        function buildTryUrl(r) {
+            const baseUrl = 'https://apispider.com/client';
+            // Encode the entire request data as base64 to avoid URL encoding issues
+            const requestData = {
+                method: r.method || 'GET',
+                url: r.url || '',
+                headers: r.headers || '',
+                params: r.params || '',
+                auth_type: r.auth_type || '',
+                auth_data: r.auth_data || '',
+                body_json: r.body_json || '',
+                body_text: r.body_text || '',
+                body_xml: r.body_xml || '',
+                body_type: r.body_type || '',
+                form_data: r.form_data || '',
+                url_encoded: r.url_encoded || '',
+                body_graphql_query: r.body_graphql_query || '',
+                body_graphql_variables: r.body_graphql_variables || ''
+            };
+            const encoded = btoa(encodeURIComponent(JSON.stringify(requestData)));
+            return baseUrl + '?data=' + encoded;
+        }
+
+        function renderDetails(r) {
+            const tryUrl = buildTryUrl(r);
+            let h = '<div class="mb-16 animate-in slide-in-from-bottom-4 duration-500 text-base-content"><div class="flex items-center gap-3 mb-6 opacity-60 font-mono text-[11px] font-bold select-all"><span class="method-badge method-' + r.method + '">' + r.method + '</span> ' + escape(r.url) + '</div><h1 class="text-5xl font-[900] tracking-tight mb-4">' + escape(r.name) + '</h1><a href="' + tryUrl + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 btn btn-sm mb-8 bg-primary/10 text-primary hover:bg-primary hover:text-primary-content border border-primary/30"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>Try in APISpider</a>' + (r.description ? marked.parse(r.description) : '') + '</div>';
+            h += renderSection(r.params, 'Query Parameters');
+            h += renderSection(r.headers, 'Headers');
+            h += renderAuthSection(r.auth_type, r.auth_data);
+
+            // Body Rendering
+            if (r.body_type === 'form-data') {
+                h += renderSection(r.form_data, 'Form Data Payload');
+            } else if (r.body_type === 'url-encoded') {
+                h += renderSection(r.url_encoded, 'URL Encoded Payload');
+            } else if (r.body_json || r.body_xml || r.body_text || r.body_graphql_query) {
+                const content = r.body_json || r.body_xml || r.body_text || r.body_graphql_query;
+                const lang = r.body_json ? 'json' : (r.body_xml ? 'xml' : 'text');
+                h += '<div class="mt-16 text-base-content"><h3 class="text-[10px] font-black uppercase tracking-[0.2em] opacity-40 mb-6">Request Body (' + lang.toUpperCase() + ')</h3><div class="relative group"><div class="absolute -inset-1 bg-primary/20 rounded-3xl blur opacity-20 group-hover:opacity-30"></div><pre class="relative bg-base-200 p-8 rounded-[2rem] border border-base-300 overflow-x-auto"><code class="code-block hljs">' + hljs.highlightAuto(content).value + '</code></pre></div></div>';
+            }
+
+            document.getElementById('main-content').innerHTML = h;
+        }
+
+        function renderSection(raw, title) {
+            if (!raw) return '';
+            try {
+                const parsed = JSON.parse(raw.replace(/&quot;/g, '"').replace(/&#39;/g, "'"));
+                let data = [];
+
+                // Handle both array format [{key, value}] and object format {key: value}
+                if (Array.isArray(parsed)) {
+                    data = parsed.filter(x => x.key);
+                } else if (typeof parsed === 'object') {
+                    data = Object.entries(parsed).map(([key, value]) => ({ key, value }));
+                }
+
+                if (!data.length) return '';
+                let h = '<div class="mt-16 text-base-content"><h3 class="text-[10px] font-black uppercase tracking-[0.2em] opacity-40 mb-6">' + title + '</h3><div class="overflow-hidden rounded-3xl border border-base-300"><table class="table w-full"><thead><tr class="bg-base-200/50 text-[10px] font-black uppercase tracking-widest opacity-60"><th>Technical Key</th><th>Expected Value</th></tr></thead><tbody class="text-sm font-medium">';
+                data.forEach(x => { if (x.key) h += '<tr><td class="w-1/3"><code class="text-primary font-bold bg-primary/5 px-2 py-1 rounded">' + escape(x.key) + '</code></td><td><span class="opacity-80">' + escape(x.value || '-') + '</span></td></tr>'; });
+                return h + '</tbody></table></div></div>';
+            } catch (e) { console.error('renderSection error:', e); return ''; }
+        }
+
+        function renderAuthSection(authType, authData) {
+            if (!authType || authType === 'none') return '';
+            let h = '<div class="mt-16 text-base-content"><h3 class="text-[10px] font-black uppercase tracking-[0.2em] opacity-40 mb-6">Authorization</h3>';
+            h += '<div class="overflow-hidden rounded-3xl border border-base-300 p-6 bg-base-200/30">';
+            h += '<div class="flex items-center gap-2 mb-4"><span class="badge badge-primary">' + escape(authType.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase())) + '</span></div>';
+
+            if (authData) {
+                try {
+                    const allData = JSON.parse(authData.replace(/&quot;/g, '"').replace(/&#39;/g, "'"));
+
+                    const authTypeFields = {
+                        'basic': ['username', 'password'],
+                        'bearer': ['token', 'prefix'],
+                        'api-key': ['key', 'value', 'addTo'],
+                        'digest': ['username', 'password', 'realm', 'nonce', 'algorithm', 'qop', 'nc', 'cnonce', 'opaque'],
+                        'oauth1': ['consumerKey', 'consumerSecret', 'accessToken', 'tokenSecret', 'signatureMethod', 'timestamp', 'nonce', 'version', 'realm'],
+                        'oauth2': ['accessToken', 'tokenType', 'headerPrefix'],
+                        'hawk': ['authId', 'authKey', 'algorithm', 'user', 'nonce', 'ext', 'app', 'dlg', 'timestamp'],
+                        'aws-signature': ['accessKey', 'secretKey', 'region', 'service', 'sessionToken'],
+                        'ntlm': ['username', 'password', 'domain', 'workstation'],
+                        'akamai-edgegrid': ['accessToken', 'clientToken', 'clientSecret', 'baseUrl', 'timestamp', 'nonce']
+                    };
+
+                    // Get allowed fields for this auth type
+                    const allowedFields = authTypeFields[authType] || [];
+
+                    // Filter data to only show fields relevant to the selected auth type
+                    const relevantData = {};
+                    if (allowedFields.length > 0) {
+                        allowedFields.forEach(field => {
+                            if (allData[field] !== undefined && allData[field] !== '') {
+                                relevantData[field] = allData[field];
+                            }
+                        });
+                    }
+
+                    if (Object.keys(relevantData).length > 0) {
+                        h += '<table class="table w-full"><tbody class="text-sm">';
+                        Object.entries(relevantData).forEach(([key, value]) => {
+                            if (value && key !== 'password' && typeof value !== 'object') {
+                                const displayKey = key.replace(/_/g, ' ').replace(/([A-Z])/g, ' $1').replace(/\b\w/g, l => l.toUpperCase()).trim();
+                                const isSensitive = key.toLowerCase().includes('token') || key.toLowerCase().includes('secret') || key.toLowerCase().includes('value') || key.toLowerCase().includes('password');
+                                const displayValue = isSensitive ? '••••••••' + String(value).slice(-4) : value;
+                                h += '<tr><td class="w-1/3 opacity-60">' + escape(displayKey) + '</td><td><code class="text-primary">' + escape(String(displayValue)) + '</code></td></tr>';
+                            }
+                        });
+                        h += '</tbody></table>';
+                    }
+                } catch (e) { console.error('Auth parse error:', e); }
+            }
+            h += '</div></div>';
+            return h;
+        }
+
+        function updateCode(r) {
+            if (!r) return;
+            const code = genCode(r, config.lang, config.variant);
+            const el = document.getElementById('code-example');
+            el.innerHTML = hljs.highlight(code, { language: (['curl', 'rust', 'go', 'python', 'javascript', 'java', 'csharp', 'php', 'ruby', 'swift'].includes(config.lang)) ? (config.lang === 'curl' ? 'bash' : config.lang) : 'text' }).value;
+        }
+
+        function genCode(r, lang, vari) {
+            const { url, method, headers: hRaw, body_json: bj, body_text: bt, auth_type: authType, auth_data: authDataRaw } = r;
+            let heads = [];
+            try {
+                if (hRaw) {
+                    const parsed = JSON.parse(hRaw);
+                    if (Array.isArray(parsed)) {
+                        heads = parsed.filter(x => x.key);
+                    } else if (typeof parsed === 'object') {
+                        heads = Object.entries(parsed).map(([key, value]) => ({ key, value }));
+                    }
+                }
+            } catch (e) { }
+
+            // Add auth headers based on auth type
+            if (authType && authType !== 'none' && authDataRaw) {
+                try {
+                    const authData = JSON.parse(authDataRaw);
+                    if (authType === 'bearer' && authData.token) {
+                        const prefix = authData.prefix || 'Bearer';
+                        heads.push({ key: 'Authorization', value: prefix + ' ' + authData.token });
+                    } else if (authType === 'basic' && authData.username) {
+                        const encoded = btoa(authData.username + ':' + (authData.password || ''));
+                        heads.push({ key: 'Authorization', value: 'Basic ' + encoded });
+                    } else if (authType === 'api-key' && authData.key && authData.value) {
+                        if (authData.addTo === 'header' || !authData.addTo) {
+                            heads.push({ key: authData.key, value: authData.value });
+                        }
+                    }
+                } catch (e) { }
+            }
+
+            const body = bj || bt || ''; const hObj = heads.reduce((a, v) => ({ ...a, [v.key]: v.value }), {});
+
+            if (lang === 'javascript') {
+                if (vari === 'axios') return 'import axios from "axios";\n\nconst res = await axios({\n  method: "' + method.toLowerCase() + '",\n  url: "' + url + '",\n' + (heads.length ? '  headers: ' + JSON.stringify(hObj, null, 2).split('\n').join('\n  ') + ',\n' : '') + (body ? '  data: ' + body + '\n' : '') + '});';
+                if (vari === 'jquery') return '$.ajax({\n  url: "' + url + '",\n  type: "' + method + '",\n' + (heads.length ? '  headers: ' + JSON.stringify(hObj, null, 2).split('\n').join('\n  ') + ',\n' : '') + (body ? '  data: JSON.stringify(' + body + '),\n' : '') + '  success: (data) => console.log(data)\n});';
+                if (vari === 'xhr') return 'const xhr = new XMLHttpRequest();\nxhr.open("' + method + '", "' + url + '");\n' + heads.map(h => 'xhr.setRequestHeader("' + h.key + '", "' + h.value + '");\n').join('') + 'xhr.onload = () => console.log(xhr.responseText);\n' + (body ? 'xhr.send(JSON.stringify(' + body + '));' : 'xhr.send();');
+                return 'const res = await fetch("' + url + '", {\n  method: "' + method + '",\n' + (heads.length ? '  headers: ' + JSON.stringify(hObj, null, 2).split('\n').join('\n  ') + ',\n' : '') + (body ? '  body: JSON.stringify(' + body + ')\n' : '') + '});\nconst data = await res.json();';
+            }
+            if (lang === 'python') {
+                if (vari === 'http.client') return 'import http.client\nimport json\ntry:\n  from urllib.parse import urlparse\nexcept:\n  from urlparse import urlparse\n\np = urlparse("' + url + '")\nconn = http.client.HTTPSConnection(p.netloc)\nconn.request("' + method + '", p.path + "?" + p.query, ' + (body ? 'json.dumps(' + body + ')' : 'None') + ', ' + JSON.stringify(hObj) + ')\nres = conn.getresponse()\nprint(res.read().decode())';
+                return 'import requests\n\nres = requests.' + method.toLowerCase() + '(\n  "' + url + '"' + (heads.length ? ',\n  headers=' + JSON.stringify(hObj, null, 2).split('\n').join('\n  ') : '') + (body ? ',\n  json=' + body : '') + '\n)\nprint(res.json())';
+            }
+            if (lang === 'go') {
+                if (vari === 'resty') return 'package main\nimport "github.com/go-resty/resty/v2"\nfunc main() {\n  client := resty.New()\n  client.R().\n' + heads.map(h => '    SetHeader("' + h.key + '", "' + h.value + '").\n').join('') + (body ? '    SetBody("' + body.replace(/"/g, "\\\"") + '").\n' : '') + '    ' + method.toLowerCase() + '("' + url + '")\n}';
+                return 'package main\nimport ("net/http"; "io"; "strings")\nfunc main() {\n  client := &http.Client{}\n  req, _ := http.NewRequest("' + method + '", "' + url + '", ' + (body ? 'strings.NewReader("' + body.replace(/"/g, "\\\"") + '")' : 'nil') + ')\n' + heads.map(h => '  req.Header.Set("' + h.key + '", "' + h.value + '")\n').join('') + '  res, _ := http.DefaultClient.Do(req)\n  defer res.Body.Close()\n}';
+            }
+            if (lang === 'java') {
+                if (vari === 'okhttp') return 'OkHttpClient client = new OkHttpClient();\nRequest request = new Request.Builder()\n  .url("' + url + '")\n  .method("' + method + '", ' + (body ? 'RequestBody.create(MediaType.parse("application/json"), "' + body.replace(/"/g, "\\\"") + '")' : 'null') + ')\n' + heads.map(h => '  .addHeader("' + h.key + '", "' + h.value + '")\n').join('') + '  .build();\nResponse response = client.newCall(request).execute();';
+                return '// Using Apache HttpClient\nCloseableHttpClient client = HttpClients.createDefault();\nHttpUriRequest request = RequestBuilder.' + method.toLowerCase() + '("' + url + '")\n' + heads.map(h => '  .addHeader("' + h.key + '", "' + h.value + '")\n').join('') + (body ? '  .setEntity(new StringEntity("' + body.replace(/"/g, "\\\"") + '"))\n' : '') + '  .build();\nCloseableHttpResponse response = client.execute(request);';
+            }
+            if (lang === 'csharp') {
+                if (vari === 'restsharp') return 'var client = new RestClient("' + url + '");\nvar request = new RestRequest(Method.' + method + ');\n' + heads.map(h => 'request.AddHeader("' + h.key + '", "' + h.value + '");\n').join('') + (body ? 'request.AddJsonBody("' + body.replace(/"/g, "\\\"") + '");\n' : '') + 'var response = client.Execute(request);';
+                return 'using var client = new HttpClient();\nvar request = new HttpRequestMessage(HttpMethod.' + method + ', "' + url + '");\n' + heads.map(h => 'request.Headers.Add("' + h.key + '", "' + h.value + '");\n').join('') + (body ? 'request.Content = new StringContent("' + body.replace(/"/g, "\\\"") + '", Encoding.UTF8, "application/json");\n' : '') + 'var response = await client.SendAsync(request);';
+            }
+            if (lang === 'php') {
+                if (vari === 'guzzle') return '<?php\n$client = new \\GuzzleHttp\\Client();\n$res = $client->request("' + method + '", "' + url + '", [\n' + (heads.length ? '  "headers" => ' + JSON.stringify(hObj, null, 2).split('\n').join('\n  ') + ',\n' : '') + (body ? '  "body" => \'' + body + '\'\n' : '') + ']);';
+                return '<?php\n$ch = curl_init();\ncurl_setopt($ch, CURLOPT_URL, "' + url + '");\ncurl_setopt($ch, CURLOPT_RETURNTRANSFER, true);\ncurl_setopt($ch, CURLOPT_CUSTOMREQUEST, "' + method + '");\n' + (heads.length ? 'curl_setopt($ch, CURLOPT_HTTPHEADER, ' + JSON.stringify(heads.map(h => h.key + ": " + h.value)) + ');\n' : '') + (body ? "curl_setopt($ch, CURLOPT_POSTFIELDS, '" + body + "');\n" : "") + '$res = curl_exec($ch);\ncurl_close($ch);';
+            }
+            if (lang === 'ruby') {
+                if (vari === 'faraday') return "require 'faraday'\n\nres = Faraday." + method.toLowerCase() + "('" + url + "') do |req|\n" + heads.map(h => "  req.headers['" + h.key + "'] = '" + h.value + "'\n").join("") + (body ? "  req.body = '" + body + "'\n" : "") + "end";
+                return "require 'net/http'\nrequire 'uri'\n\nuri = URI.parse('" + url + "')\nreq = Net::HTTP::" + method.charAt(0) + method.slice(1).toLowerCase() + ".new(uri)\n" + heads.map(h => "req['" + h.key + "'] = '" + h.value + "'\n").join("") + (body ? "req.body = '" + body + "'\n" : "") + "res = Net::HTTP.start(uri.hostname, uri.port, use_ssl: uri.scheme == 'https') { |h| h.request(req) }";
+            }
+            if (lang === 'swift') {
+                if (vari === 'alamofire') return 'import Alamofire\n\nAF.request("' + url + '", method: .' + method.toLowerCase() + (body ? ', parameters: ' + body : '') + (heads.length ? ', headers: ' + JSON.stringify(hObj) : '') + ').response { resp in\n  print(resp)\n}';
+                return 'let url = URL(string: "' + url + '")!\nvar req = URLRequest(url: url)\nreq.httpMethod = "' + method + '"\n' + heads.map(h => 'req.addValue("' + h.value + '", forHTTPHeaderField: "' + h.key + '")\n').join('') + (body ? 'req.httpBody = "' + body.replace(/"/g, "\\\"") + '".data(using: .utf8)\n' : '') + 'URLSession.shared.dataTask(with: req) { data, _, _ in }.resume()';
+            }
+            if (lang === 'rust') return 'use reqwest;\n\n#[tokio::main]\nasync function main() -> Result<(), Box<dyn std::error-chain>> {\n  let client = reqwest::Client::new();\n  let res = client.' + method.toLowerCase() + '("' + url + '")\n' + heads.map(h => '    .header("' + h.key + '", "' + h.value + '")\n').join('') + (body ? '    .body("' + body.replace(/"/g, "\\\"") + '")\n' : '') + '    .send().await?;\n  Ok(())\n}';
+            if (lang === 'curl') return 'curl -X ' + method + ' "' + url + '"\\\n' + heads.map(h => '  -H "' + h.key + ': ' + h.value + '"\\\n').join('') + (body ? "  -d '" + body + "'" : "");
+            return '// Snippet not available for this variant';
+        }
+
+        async function copyCode() { await navigator.clipboard.writeText(document.getElementById('code-example').textContent); }
+        function escape(s) { if (!s) return ''; const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+        // Mobile sidebar toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('active');
+            document.body.style.overflow = sidebar.classList.contains('open') ? 'hidden' : '';
+        }
+
+        // Close sidebar when selecting a request on mobile
+        const origSelectReq = selectReq;
+        selectReq = function (id) {
+            origSelectReq(id);
+            if (window.innerWidth <= 1024) {
+                const sidebar = document.getElementById('sidebar');
+                const overlay = document.getElementById('sidebar-overlay');
+                if (sidebar.classList.contains('open')) {
+                    sidebar.classList.remove('open');
+                    overlay.classList.remove('active');
+                    document.body.style.overflow = '';
+                }
+            }
+        };
+
+        init();
+    </script>
+</body>
+
+</html>

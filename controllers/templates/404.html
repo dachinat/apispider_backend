@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="apispider-light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 - Not Found</title>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        :root { font-family: 'Inter', sans-serif; }
+
+        [data-theme="apispider-light"] {
+            --color-primary: oklch(58% 0.16 260);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            html[data-theme="apispider-light"] {
+                color-scheme: dark;
+            }
+        }
+
+        @keyframes sway {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+        @keyframes dropDown {
+            from { transform: translateY(-100%); }
+            to { transform: translateY(0); }
+        }
+        .animate-sway {
+            transform-origin: top center;
+            animation: sway 3s ease-in-out infinite;
+        }
+        .animate-drop {
+            animation: dropDown 1s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        .animate-in {
+            animation-duration: 300ms;
+            animation-timing-function: ease-out;
+            animation-fill-mode: forwards;
+        }
+        .fade-in { opacity: 0; animation-name: fadeIn; }
+        .slide-in-from-bottom-4 { transform: translateY(1rem); animation-name: slideInUp; }
+
+        .spider-scared {
+            transform: translateY(-200px) !important;
+            opacity: 0 !important;
+            transition: all 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideInUp { from { transform: translateY(1rem); } to { transform: translateY(0); } }
+    </style>
+    <script>
+        // System theme detection
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.setAttribute('data-theme', 'apispider-dark');
+        }
+    </script>
+</head>
+<body class="min-h-screen bg-base-200 flex flex-col items-center justify-center p-4 overflow-hidden relative">
+    <!-- Hanging Spider Easter Egg -->
+    <div id="interactive-spider-container"
+        class="absolute top-0 right-10 sm:right-20 md:right-32 pointer-events-auto z-20 cursor-pointer transition-all duration-700 animate-drop"
+        onclick="scareSpider()"
+        title="Click me!">
+        <div class="flex flex-col items-center animate-sway">
+            <div class="w-[2px] h-32 bg-primary/30"></div>
+            <svg width="40" height="40" viewBox="0 0 24 24" class="text-primary fill-current hover:scale-110 transition-transform">
+                <circle cx="12" cy="12" r="6" />
+                <path d="M12 6 L12 2 M12 18 L12 22 M6 12 L2 12 M18 12 L22 12" stroke="currentColor" stroke-width="2" />
+                <path d="M8 8 L4 4 M16 8 L20 4 M8 16 L4 20 M16 16 L20 20" stroke="currentColor" stroke-width="2" />
+                <circle cx="10" cy="11" r="1.5" fill="white" />
+                <circle cx="14" cy="11" r="1.5" fill="white" />
+            </svg>
+        </div>
+    </div>
+
+    <!-- Second spider on the left -->
+    <div id="second-spider-container" class="absolute top-0 left-10 sm:left-20 pointer-events-none z-20 animate-drop" style="animation-delay: 0.5s">
+        <div class="flex flex-col items-center animate-sway" style="animation-delay: 0.3s">
+            <div class="w-[1px] h-20 bg-primary/20"></div>
+            <svg width="24" height="24" viewBox="0 0 24 24" class="text-primary/60 fill-current">
+                <circle cx="12" cy="12" r="6" />
+                <path d="M12 6 L12 2 M12 18 L12 22 M6 12 L2 12 M18 12 L22 12" stroke="currentColor" stroke-width="2" />
+                <path d="M8 8 L4 4 M16 8 L20 4 M8 16 L4 20 M16 16 L20 20" stroke="currentColor" stroke-width="2" />
+                <circle cx="10" cy="11" r="1.5" fill="white" />
+                <circle cx="14" cy="11" r="1.5" fill="white" />
+            </svg>
+        </div>
+    </div>
+
+    <div class="text-center max-w-md relative z-10">
+        <!-- 404 Text -->
+        <h1 class="text-9xl font-black text-primary mb-4">404</h1>
+
+        <!-- Message -->
+        <h2 class="text-xl font-bold text-base-content mb-4">Oops! Page Not Found</h2>
+        <p class="text-base-content/50 text-md mb-6">This API documentation does not exist or is not published.</p>
+        <p class="text-base-content/50 text-sm mb-6">The page you're looking for seems to have crawled away...</p>
+
+        <!-- Easter egg message -->
+        <div id="easter-egg-msg" class="mb-6 hidden">
+            <div class="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-full text-sm animate-in slide-in-from-bottom-4">
+                <span>You scared the spider away!</span>
+            </div>
+        </div>
+
+        <!-- Web decoration -->
+        <div class="absolute top-0 left-0 w-32 h-32 opacity-5 pointer-events-none">
+            <svg viewBox="0 0 100 100" class="w-full h-full text-base-content">
+                <path d="M50 0 L50 100 M0 50 L100 50 M0 0 L100 100 M100 0 L0 100" stroke="currentColor" stroke-width="0.5" fill="none" />
+                <circle cx="50" cy="50" r="10" stroke="currentColor" stroke-width="0.5" fill="none" />
+                <circle cx="50" cy="50" r="25" stroke="currentColor" stroke-width="0.5" fill="none" />
+                <circle cx="50" cy="50" r="40" stroke="currentColor" stroke-width="0.5" fill="none" />
+            </svg>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+            <a href="{{ .FrontendBaseURL }}" class="btn btn-primary text-white gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                </svg>
+                Back to Home
+            </a>
+            <button onclick="window.history.back()" class="btn btn-ghost btn-outline gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                Go Back
+            </button>
+        </div>
+    </div>
+
+    <!-- Background decorations -->
+    <div class="absolute top-1/3 left-1/4 w-64 h-64 bg-primary/5 rounded-full blur-3xl -z-10"></div>
+    <div class="absolute bottom-1/3 right-1/4 w-48 h-48 bg-secondary/5 rounded-full blur-3xl -z-10"></div>
+
+    <script>
+        function scareSpider() {
+            const container = document.getElementById('interactive-spider-container');
+            const container2 = document.getElementById('second-spider-container');
+            const msg = document.getElementById('easter-egg-msg');
+
+            // Explicit class manipulation ensures correct styles apply
+            // Don't remove animate-drop to prevent snapping to default state before transition
+            container.classList.add('spider-scared');
+
+            if (container2) {
+                container2.classList.add('spider-scared');
+            }
+
+            /* Force reflow to ensure transition happens if needed,
+               although adding the class should do it given "transition-all" is on the element */
+            void container.offsetWidth;
+
+            setTimeout(() => {
+                msg.classList.remove('hidden');
+            }, 800);
+        }
+    </script>
+</body>
+</html>
