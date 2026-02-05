@@ -13,6 +13,7 @@
 This repository contains the **backend application for APISpider**, a lightweight and developer-focused API client. You can also check out the sibling repositories:
 
 [APISpider frontend](https://github.com/dachinat/apispider_frontend)
+[APISpider agent](https://github.com/dachinat/apispider_agent)
 
 ---
 
