@@ -3,7 +3,7 @@
 # APISpider – Backend
 
 <h2 align="center">
-  <img height="175" src="./public/logo-full.png" alt="APISpider logo">
+  <img height="175" src="https://apispider.com/logo-full.png" alt="APISpider logo">
 </h2>
 
 <h3 align="center">
